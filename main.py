@@ -1,9 +1,9 @@
 import indexing.main as indexing
-import retrieval.main as retrieval
+from retrieval.main import process_user_query
 
 def main():
     # indexing.indexing_func()
-    retrieval
+    process_user_query()
 
 if __name__ == "__main__":
     main()

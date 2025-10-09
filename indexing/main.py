@@ -32,7 +32,7 @@ def indexing_func():
 		# Split into chunks
 		text_splitter = RecursiveCharacterTextSplitter(
 			chunk_size=1000,
-			chunk_overlap=300,
+			chunk_overlap=500,
 			separators=[
 				"\n\n",
 				"\n",
@@ -50,8 +50,8 @@ def indexing_func():
 		chunks = text_splitter.split_documents(documents=docs)
 		print(f"Split into {len(chunks)} chunks.")
 
-		# Store the embeddings into the vector database
-		vector_store = QdrantVectorStore.from_documents(
+		# Store the embeddings into the vector database (langchain will create collection if needed)
+		QdrantVectorStore.from_documents(
 			documents=chunks,
 			embedding=embeddings,
 			url=os.getenv("QDRANT_URL", "http://localhost:6333"),
@@ -59,3 +59,7 @@ def indexing_func():
 		)
 
 	print("Indexing of Documents Done...")
+
+
+if __name__ == "__main__":
+    indexing_func()

@@ -31,12 +31,10 @@ client = AzureOpenAI(
     api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview")
 )
 
-while True:
-    user_query = input("👤 Ask something (type 'exit' to quit): ")
-    if user_query.strip().lower() == "exit":
-        print("Exiting chat.")
-        break
-
+def retrieve_answer(user_query: str) -> str:
+    """
+    Retrieve relevant context from Qdrant and get LLM answer for the user query.
+    """
     # returns the relevant chunks from the vector database
     search_results = vector_db.similarity_search(query=user_query)
 
@@ -68,4 +66,16 @@ while True:
         ]
     )
 
-    print(f"\n🤖 : {response.choices[0].message.content}")
+    return response.choices[0].message.content
+
+def process_user_query() :
+    while True:
+        user_query = input("👤 Ask something (type 'exit' to quit): ")
+        if user_query.strip().lower() == "exit":
+            print("Exiting chat.")
+            break
+        answer = retrieve_answer(user_query)
+        print(f"\n🤖 : {answer}")
+
+if __name__ == "__main__":
+    process_user_query()
