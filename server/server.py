@@ -4,6 +4,7 @@ from uuid import uuid4
 from pymongo import MongoClient
 import redis
 from rq import Queue
+import worker
 
 app = FastAPI()
 
@@ -12,7 +13,7 @@ redis_conn = redis.Redis(host='localhost', port=6379, db=0)
 queue = Queue('rag-queries', connection=redis_conn)
 
 # Setup MongoDB connection
-mongo_client = MongoClient('mongodb://localhost:27017/')
+mongo_client = MongoClient('mongodb://admin:admin@localhost:27017/')
 db = mongo_client['rag_jobs']
 collection = db['job_status']
 
@@ -25,7 +26,7 @@ async def ask_question(request: QueryRequest):
     # Insert job status as 'queued'
     collection.insert_one({'job_id': job_id, 'status': 'queued', 'query': request.query})
     # Enqueue job to RQ
-    queue.enqueue('server.worker.process_query', job_id, request.query)
+    queue.enqueue(worker.process_query, job_id, request.query)
     return {"job_id": job_id, "status": "queued"}
 
 @app.get("/status/{job_id}")

@@ -1,5 +1,3 @@
-import os
-import time
 from rq import SimpleWorker, Queue
 from rq.connections import Connection
 from pymongo import MongoClient
@@ -11,7 +9,7 @@ redis_conn = redis.Redis(host='localhost', port=6379, db=0)
 queue = Queue('rag-queries', connection=redis_conn)
 
 # Setup MongoDB connection
-mongo_client = MongoClient('mongodb://localhost:27017/')
+mongo_client = MongoClient('mongodb://admin:admin@localhost:27017/')
 db = mongo_client['rag_jobs']
 collection = db['job_status']
 
