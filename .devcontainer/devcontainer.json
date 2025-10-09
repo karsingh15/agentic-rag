@@ -1,0 +1,32 @@
+{
+  "name": "Agentic RAG Dev",
+  "dockerComposeFile": [
+    "docker-compose.yaml"
+  ],
+  "service": "devcontainer",
+  "workspaceFolder": "/workspace",
+  "postCreateCommand": "uv sync",
+  "mounts": [
+    "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "Gruntfuggly.todo-tree",
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "ms-azuretools.vscode-containers",
+        "teabyii.ayu",
+        "PKief.material-icon-theme"
+      ],
+      "settings": {
+        "workbench.colorTheme": "Ayu Dark Bordered",    
+        "workbench.iconTheme": "material-icon-theme",
+        "python.pythonPath": "/workspace/.venv/bin/python",
+        "python.terminal.activateEnvironment": true
+      }
+    }
+  },
+  "remoteUser": "vscode"
+}

@@ -9,11 +9,11 @@ import worker
 app = FastAPI()
 
 # Setup Redis connection for RQ (valkey)
-redis_conn = redis.Redis(host='localhost', port=6379, db=0)
+redis_conn = redis.Redis(host='valkey', port=6379, db=0)
 queue = Queue('rag-queries', connection=redis_conn)
 
 # Setup MongoDB connection
-mongo_client = MongoClient('mongodb://admin:admin@localhost:27017/')
+mongo_client = MongoClient('mongodb://admin:admin@mongodb:27017/')
 db = mongo_client['rag_jobs']
 collection = db['job_status']
 

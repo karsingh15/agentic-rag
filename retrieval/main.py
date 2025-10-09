@@ -18,7 +18,7 @@ embeddings = AzureOpenAIEmbeddings(
 
 # Connect to Qdrant vector store
 vector_db = QdrantVectorStore.from_existing_collection(
-    url=os.getenv("QDRANT_URL", "http://localhost:6333"),
+    url=os.getenv("QDRANT_URL", "http://vector-db:6333"),
     collection_name=os.getenv("QDRANT_COLLECTION", "rag_documents"),
     embedding=embeddings,
 )

@@ -54,7 +54,7 @@ def indexing_func():
 		QdrantVectorStore.from_documents(
 			documents=chunks,
 			embedding=embeddings,
-			url=os.getenv("QDRANT_URL", "http://localhost:6333"),
+			url=os.getenv("QDRANT_URL", "http://vector-db:6333"),
 			collection_name=os.getenv("QDRANT_COLLECTION", "rag_documents")
 		)
 
