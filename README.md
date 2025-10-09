@@ -1,3 +1,40 @@
+# Agentic RAG - Setup & Usage
+
+## 1. Install dependencies
+
+```sh
+pip install -r requirements.txt
+```
+
+
+## 2. Environment Variables
+
+Copy `.env.example` to `.env` in the project root and fill in your secrets and connection details:
+
+```sh
+cp .env.example .env
+```
+
+## 3. Index your documents
+
+```sh
+python -m core.indexing
+```
+
+## 4. Start the API server (retrieval)
+
+```sh
+uvicorn api.main:app --reload
+```
+
+## 5. Start the worker
+
+```sh
+python -m worker.main
+```
+
+---
+Ensure MongoDB, Redis, and Qdrant are running and accessible as configured in your `.env` file.
 # RAG-based PDF QA Agent
 
 A Retrieval-Augmented Generation (RAG) agent that answers questions using content retrieved from PDF files.  

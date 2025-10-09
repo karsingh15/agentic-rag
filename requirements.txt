@@ -1,0 +1,12 @@
+fastapi
+pydantic
+pymongo
+redis
+rq
+python-dotenv
+langchain
+langchain-community
+langchain-openai
+langchain-qdrant
+openai
+uvicorn

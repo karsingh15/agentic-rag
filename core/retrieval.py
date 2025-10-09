@@ -1,41 +1,40 @@
-import os
-from pathlib import Path
-from dotenv import load_dotenv
+
+
 from langchain_openai import AzureOpenAIEmbeddings
 from langchain_qdrant import QdrantVectorStore
 from openai import AzureOpenAI
+from config.settings import settings
 
-# Load environment variables from .env in root directory
-load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
+def get_embeddings():
+    return AzureOpenAIEmbeddings(
+        api_key=settings.AZURE_OPENAI_API_KEY,
+        azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
+        api_version=settings.AZURE_OPENAI_API_VERSION,
+        model=settings.AZURE_OPENAI_DEPLOYMENT
+    )
 
-# Set up embeddings
-embeddings = AzureOpenAIEmbeddings(
-    api_key=os.getenv("AZURE_OPENAI_API_KEY"),
-    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
-    api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview"),
-    model=os.getenv("AZURE_OPENAI_DEPLOYMENT", "text-embedding-3-small")
-)
+def get_vector_db(embeddings):
+    return QdrantVectorStore.from_existing_collection(
+        url=settings.QDRANT_URL,
+        collection_name=settings.QDRANT_COLLECTION,
+        embedding=embeddings,
+    )
 
-# Connect to Qdrant vector store
-vector_db = QdrantVectorStore.from_existing_collection(
-    url=os.getenv("QDRANT_URL", "http://vector-db:6333"),
-    collection_name=os.getenv("QDRANT_COLLECTION", "rag_documents"),
-    embedding=embeddings,
-)
-
-
-# Start interactive loop for user queries
-client = AzureOpenAI(
-    api_key=os.getenv("AZURE_OPENAI_API_KEY"), 
-    azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
-    api_version=os.getenv("AZURE_OPENAI_API_VERSION", "2024-12-01-preview")
-)
+def get_azure_client():
+    return AzureOpenAI(
+        api_key=settings.AZURE_OPENAI_API_KEY,
+        azure_endpoint=settings.AZURE_OPENAI_ENDPOINT,
+        api_version=settings.AZURE_OPENAI_API_VERSION
+    )
 
 def retrieve_answer(user_query: str) -> str:
     """
     Retrieve relevant context from Qdrant and get LLM answer for the user query.
     """
-    # returns the relevant chunks from the vector database
+    embeddings = get_embeddings()
+    vector_db = get_vector_db(embeddings)
+    client = get_azure_client()
+
     search_results = vector_db.similarity_search(query=user_query)
 
     context = '\n\n\n'.join([
@@ -59,7 +58,7 @@ def retrieve_answer(user_query: str) -> str:
     """
 
     response = client.chat.completions.create(
-        model=os.getenv("AZURE_OPENAI_CHAT_MODEL", "gpt-4.1"),
+        model=settings.AZURE_OPENAI_CHAT_MODEL,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_query},
@@ -67,15 +66,3 @@ def retrieve_answer(user_query: str) -> str:
     )
 
     return response.choices[0].message.content
-
-def process_user_query() :
-    while True:
-        user_query = input("👤 Ask something (type 'exit' to quit): ")
-        if user_query.strip().lower() == "exit":
-            print("Exiting chat.")
-            break
-        answer = retrieve_answer(user_query)
-        print(f"\n🤖 : {answer}")
-
-if __name__ == "__main__":
-    process_user_query()
