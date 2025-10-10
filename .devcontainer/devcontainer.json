@@ -13,15 +13,11 @@
     "vscode": {
       "extensions": [
         "ms-python.python",
-        "Gruntfuggly.todo-tree",
-        "GitHub.copilot",
-        "GitHub.copilot-chat",
-        "ms-azuretools.vscode-containers",
-        "teabyii.ayu",
-        "PKief.material-icon-theme"
+        "PKief.material-icon-theme",
+        "hkeric.theme-anysphere"
       ],
       "settings": {
-        "workbench.colorTheme": "Ayu Dark Bordered",    
+        "workbench.colorTheme": "Anysphere",
         "workbench.iconTheme": "material-icon-theme",
         "python.pythonPath": "/workspace/.venv/bin/python",
         "python.terminal.activateEnvironment": true
