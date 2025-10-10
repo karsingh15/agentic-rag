@@ -15,6 +15,7 @@ Copy `.env.example` to `.env` in the project root and fill in your secrets and c
 cp .env.example .env
 ```
 
+
 ## 3. Index your documents
 
 ```sh
@@ -32,6 +33,15 @@ uvicorn api.main:app --reload
 ```sh
 python -m worker.main
 ```
+
+## 6. Launch the Streamlit UI
+
+```sh
+pip install streamlit
+streamlit run ui/app.py
+```
+
+The UI will be available at http://localhost:8501 by default.
 
 ---
 Ensure MongoDB, Redis, and Qdrant are running and accessible as configured in your `.env` file.

@@ -19,8 +19,13 @@ def process_query(job_id, query):
     """Process a RAG query job: update status, run retrieval, and store result."""
     collection.update_one({'job_id': job_id}, {'$set': {'status': 'processing'}}, upsert=True)
     try:
-        answer = retrieve_answer(query)
-        collection.update_one({'job_id': job_id}, {'$set': {'status': 'completed', 'answer': answer}}, upsert=True)
+        result = retrieve_answer(query)
+        # result is a dict with 'answer' and 'references'
+        collection.update_one(
+            {'job_id': job_id},
+            {'$set': {'status': 'completed', 'answer': result.get('answer'), 'references': result.get('references')}},
+            upsert=True
+        )
     except Exception as e:
         collection.update_one({'job_id': job_id}, {'$set': {'status': 'failed', 'error': str(e)}}, upsert=True)
     return True

@@ -31,12 +31,19 @@ async def ask_question(request: QueryRequest):
     queue.enqueue(process_query, job_id, request.query)
     return {"job_id": job_id, "status": "queued"}
 
+
 @app.get("/status/{job_id}")
 async def get_status(job_id: str):
     job = collection.find_one({'job_id': job_id})
     if not job:
         return {"error": "Job not found"}
-    return {"job_id": job_id, "status": job.get('status'), "answer": job.get('answer'), "error": job.get('error')}
+    return {
+        "job_id": job_id,
+        "status": job.get('status'),
+        "answer": job.get('answer'),
+        "references": job.get('references'),
+        "error": job.get('error')
+    }
 
 @app.get("/")
 async def root():

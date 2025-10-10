@@ -27,42 +27,57 @@ def get_azure_client():
         api_version=settings.AZURE_OPENAI_API_VERSION
     )
 
-def retrieve_answer(user_query: str) -> str:
+import os
+
+def load_system_prompt(context: str) -> str:
+    prompt_path = os.path.join(os.path.dirname(__file__), '../prompts/system_prompt.txt')
+    with open(prompt_path, 'r', encoding='utf-8') as f:
+        template = f.read()
+    return template.replace('{context}', context)
+
+def format_context_chunks(search_results):
+    # Format context as a JSON-like list of dicts for the LLM (with content)
+    context_chunks = []
+    for doc in search_results:
+        context_chunks.append({
+            "page_number": doc.metadata.get('page_label', ''),
+            "content": doc.page_content,
+            "source": doc.metadata.get('source', '')
+        })
+    return context_chunks
+
+def retrieve_answer(user_query: str) -> dict:
     """
     Retrieve relevant context from Qdrant and get LLM answer for the user query.
+    Returns a dict with keys: answer, references (list of dicts with page_number, content, source)
     """
     embeddings = get_embeddings()
     vector_db = get_vector_db(embeddings)
     client = get_azure_client()
 
     search_results = vector_db.similarity_search(query=user_query)
+    context_chunks = format_context_chunks(search_results)
 
-    context = '\n\n\n'.join([
-        f"Page: {doc.metadata.get('page_label', '')}\nContent: {doc.page_content}\nSource: {doc.metadata.get('source', '')}"
-        for doc in search_results
+
+    # For the LLM, provide a stringified version of the context chunks (with content)
+    context_str = '\n'.join([
+        f"Page: {chunk['page_number']}\nContent: {chunk['content']}\nSource: {chunk['source']}"
+        for chunk in context_chunks
     ])
-
-    SYSTEM_PROMPT = f"""
-    You are a helpful AI assistant.
-    Your only source of truth is the context retrieved from PDF files, which includes page_contents and their page_number
-    Answer only from the provided context.
-    If the answer cannot be found in the given context, say: "The information is not available in the provided context."
-    Always include the relevant page number(s) and the source pdf in your response so the user can navigate the document.
-    Be concise and clear.
-    Format:
-    Answer → based only on retrieved context.
-    Reference → mention the page number(s) and the source where the user can find more details.
-
-        Context:
-        {context}
-    """
+    system_prompt = load_system_prompt(context_str)
 
     response = client.chat.completions.create(
         model=settings.AZURE_OPENAI_CHAT_MODEL,
         messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_query},
         ]
     )
 
-    return response.choices[0].message.content
+    # The LLM is instructed to return a JSON string, so parse it
+    import json
+    try:
+        return json.loads(response.choices[0].message.content)
+    except Exception:
+        # If parsing fails, return the raw output for debugging (with content in references)
+        return {"answer": response.choices[0].message.content, "references": context_chunks}
